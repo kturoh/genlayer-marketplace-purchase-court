@@ -1,0 +1,70 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: http://127.0.0.1:4000/api
+INFO:   Selected Network: localnet
+INFO:   Available networks: ['localnet', 'studio_devnet', 'studionet', 'testnet_bradbury', 'testnet_clarke']
+INFO:   Selected chain type: localnet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer/marketplace-purchase-court/../freelance-milestone-court/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer/marketplace-purchase-court
+configfile: pyproject.toml
+plugins: genlayer-test-0.30.2
+collecting ... collected 46 items
+
+tests/direct/test_marketplace_purchase.py::test_create_and_read_fields PASSED [  2%]
+tests/direct/test_marketplace_purchase.py::test_total_purchases_counts PASSED [  4%]
+tests/direct/test_marketplace_purchase.py::test_create_rejects_zero_value PASSED [  6%]
+tests/direct/test_marketplace_purchase.py::test_create_rejects_same_buyer_and_seller PASSED [  8%]
+tests/direct/test_marketplace_purchase.py::test_create_rejects_zero_address_seller PASSED [ 10%]
+tests/direct/test_marketplace_purchase.py::test_create_rejects_bad_title[] PASSED [ 13%]
+tests/direct/test_marketplace_purchase.py::test_create_rejects_bad_title[title1] PASSED [ 15%]
+tests/direct/test_marketplace_purchase.py::test_create_rejects_empty_description PASSED [ 17%]
+tests/direct/test_marketplace_purchase.py::test_create_rejects_bad_windows[0-7] PASSED [ 19%]
+tests/direct/test_marketplace_purchase.py::test_create_rejects_bad_windows[31-7] PASSED [ 21%]
+tests/direct/test_marketplace_purchase.py::test_create_rejects_bad_windows[10-0] PASSED [ 23%]
+tests/direct/test_marketplace_purchase.py::test_create_rejects_bad_windows[10-31] PASSED [ 26%]
+tests/direct/test_marketplace_purchase.py::test_unknown_purchase_id_rejected PASSED [ 28%]
+tests/direct/test_marketplace_purchase.py::test_happy_path_confirm_pays_seller_in_full PASSED [ 30%]
+tests/direct/test_marketplace_purchase.py::test_mark_shipped_sets_delivery_deadline PASSED [ 32%]
+tests/direct/test_marketplace_purchase.py::test_only_seller_can_mark_shipped PASSED [ 34%]
+tests/direct/test_marketplace_purchase.py::test_only_seller_can_mark_delivered PASSED [ 36%]
+tests/direct/test_marketplace_purchase.py::test_only_buyer_can_confirm PASSED [ 39%]
+tests/direct/test_marketplace_purchase.py::test_confirm_requires_delivered_state PASSED [ 41%]
+tests/direct/test_marketplace_purchase.py::test_mark_shipped_twice_rejected PASSED [ 43%]
+tests/direct/test_marketplace_purchase.py::test_mark_shipped_rejects_empty_evidence_and_bad_url PASSED [ 45%]
+tests/direct/test_marketplace_purchase.py::test_mark_shipped_after_deadline_rejected PASSED [ 47%]
+tests/direct/test_marketplace_purchase.py::test_mark_delivered_requires_shipped_state PASSED [ 50%]
+tests/direct/test_marketplace_purchase.py::test_mark_delivered_after_delivery_deadline_rejected PASSED [ 52%]
+tests/direct/test_marketplace_purchase.py::test_mark_delivered_rejects_empty_evidence PASSED [ 54%]
+tests/direct/test_marketplace_purchase.py::test_double_confirm_rejected PASSED [ 56%]
+tests/direct/test_marketplace_purchase.py::test_dispute_requires_delivered_state PASSED [ 58%]
+tests/direct/test_marketplace_purchase.py::test_shipment_timeout_refund_after_deadline PASSED [ 60%]
+tests/direct/test_marketplace_purchase.py::test_shipment_timeout_refund_before_deadline_rejected PASSED [ 63%]
+tests/direct/test_marketplace_purchase.py::test_delivery_timeout_refund_after_deadline PASSED [ 65%]
+tests/direct/test_marketplace_purchase.py::test_delivery_timeout_refund_before_deadline_rejected PASSED [ 67%]
+tests/direct/test_marketplace_purchase.py::test_refunded_purchase_is_final PASSED [ 69%]
+tests/direct/test_marketplace_purchase.py::test_silent_buyer_collect_after_dispute_window PASSED [ 71%]
+tests/direct/test_marketplace_purchase.py::test_collect_before_window_and_confirm_after_window_rejected PASSED [ 73%]
+tests/direct/test_marketplace_purchase.py::test_dispute_flow_and_second_dispute_rejected PASSED [ 76%]
+tests/direct/test_marketplace_purchase.py::test_only_buyer_can_dispute PASSED [ 78%]
+tests/direct/test_marketplace_purchase.py::test_dispute_rejects_empty_claim_or_evidence PASSED [ 80%]
+tests/direct/test_marketplace_purchase.py::test_adjudicate_release_pays_seller_in_full PASSED [ 82%]
+tests/direct/test_marketplace_purchase.py::test_adjudicate_refund PASSED [ 84%]
+tests/direct/test_marketplace_purchase.py::test_adjudicate_split PASSED  [ 86%]
+tests/direct/test_marketplace_purchase.py::test_adjudicate_with_tracking_url_uses_fetched_page PASSED [ 89%]
+tests/direct/test_marketplace_purchase.py::test_adjudicate_tolerates_dead_tracking_url PASSED [ 91%]
+tests/direct/test_marketplace_purchase.py::test_adjudicate_rejects_unparsable_llm PASSED [ 93%]
+tests/direct/test_marketplace_purchase.py::test_adjudicate_requires_disputed_state PASSED [ 95%]
+tests/direct/test_marketplace_purchase.py::test_validator_disagrees_when_llm_changes PASSED [ 97%]
+tests/direct/test_marketplace_purchase.py::test_validator_rejects_leader_error PASSED [100%]
+
+============================= 46 passed in 30.46s ==============================
