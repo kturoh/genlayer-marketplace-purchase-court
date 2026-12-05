@@ -657,3 +657,75 @@ def test_validator_rejects_leader_error(env):
         )
         is False
     )
+
+
+# --------------------------------------------------------------------------
+# exact consensus (DESIGN FIX, 5 Dec 2026)
+#
+# Consensus now binds the exact payout: validators must return the
+# IDENTICAL seller_bps (zero tolerance). In direct mode the leader's
+# adjudication already ran, so a validator disagreement is observed as
+# ``run_validator() is False`` — on a live network that means consensus
+# rejects the outcome and no settlement is accepted.
+# --------------------------------------------------------------------------
+
+
+def test_exact_consensus_split_2500_pays_exactly(env):
+    purchase_id = _disputed(env)
+    _mock_verdict(env.vm, "split", seller_bps=2500, confidence=80)
+    _adjudicate(env, purchase_id)
+    rec = _record(env, purchase_id)
+    assert rec["status"] == "ADJUDICATED"
+    assert rec["outcome"] == "split"
+    assert rec["seller_bps"] == 2500
+    # 10 GEN at 2500 bps pays the seller exactly 2.5 GEN, buyer 7.5 GEN.
+    assert rec["seller_paid"] == 25 * 10**17
+    assert rec["buyer_paid"] == 75 * 10**17
+    assert rec["seller_paid"] + rec["buyer_paid"] == AMOUNT
+    assert env.vm.run_validator() is True
+
+
+@pytest.mark.parametrize("validator_bps", [4500, 5500])
+def test_validator_rejects_split_within_500_bps(env, validator_bps):
+    # The old ±500 tolerance accepted these; the fix must reject them.
+    purchase_id = _disputed(env)
+    _mock_verdict(env.vm, "split", seller_bps=5000, confidence=80)
+    _adjudicate(env, purchase_id)
+    # The validator re-runs against the CURRENT mocks: same verdict and
+    # confidence, but a seller share 500 bps away — consensus rejects.
+    env.vm.clear_mocks()
+    _mock_verdict(env.vm, "split", seller_bps=validator_bps, confidence=80)
+    assert env.vm.run_validator() is False
+
+
+def test_validator_rejects_split_off_by_one_bps(env):
+    purchase_id = _disputed(env)
+    _mock_verdict(env.vm, "split", seller_bps=5000, confidence=80)
+    _adjudicate(env, purchase_id)
+    env.vm.clear_mocks()
+    _mock_verdict(env.vm, "split", seller_bps=5001, confidence=80)
+    assert env.vm.run_validator() is False
+
+
+def test_exact_consensus_release_pays_exactly(env):
+    # Release (10000): seller gets exactly the full amount.
+    purchase_id = _disputed(env)
+    _mock_verdict(env.vm, "release", seller_bps=10000, confidence=90)
+    _adjudicate(env, purchase_id)
+    rec = _record(env, purchase_id)
+    assert rec["seller_bps"] == 10000
+    assert rec["seller_paid"] == AMOUNT
+    assert rec["buyer_paid"] == 0
+    assert env.vm.run_validator() is True
+
+
+def test_exact_consensus_refund_pays_exactly(env):
+    # Refund (0): buyer gets exactly the full amount.
+    purchase_id = _disputed(env)
+    _mock_verdict(env.vm, "refund", seller_bps=0, confidence=85)
+    _adjudicate(env, purchase_id)
+    rec = _record(env, purchase_id)
+    assert rec["seller_bps"] == 0
+    assert rec["seller_paid"] == 0
+    assert rec["buyer_paid"] == AMOUNT
+    assert env.vm.run_validator() is True

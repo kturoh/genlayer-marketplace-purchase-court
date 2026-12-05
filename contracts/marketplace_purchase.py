@@ -392,9 +392,13 @@ class MarketplacePurchaseCourt(gl.Contract):
         Anyone may trigger adjudication. The leader adjudicates the
         purchase from the stored evidence; every other validator
         independently re-runs the same adjudication and compares the
-        decision fields (verdict, seller share, confidence). Only an
-        agreed outcome moves funds, and the state transition is written
-        before the transfers so a settled purchase can never pay out twice.
+        decision fields (verdict, seller share, confidence). Consensus
+        binds the exact payout: validators must return the IDENTICAL
+        seller_bps (exact match, zero tolerance on the split), so the
+        payout computed from the agreed bps is the same for every
+        validator. Only an agreed outcome moves funds, and the state
+        transition is written before the transfers so a settled purchase
+        can never pay out twice.
         """
         record = self._load(purchase_id)
         if record["status"] != "DISPUTED":
@@ -499,12 +503,13 @@ Respond with ONLY a JSON object, no prose and no markdown:
                 return False
             if abs(_coerce_int(leader.get("confidence", 0), -1) - own["confidence"]) > 20:
                 return False
-            if leader.get("verdict") == "split":
-                if (
-                    abs(_coerce_int(leader.get("seller_bps", 0), -1) - own["seller_bps"])
-                    > 500
-                ):
-                    return False
+            # DESIGN FIX (5 Dec 2026): consensus binds the exact payout.
+            # The seller share must match EXACTLY (zero tolerance) — a
+            # validator calculating 50% must not accept a leader paying
+            # 45% or 55%. Confidence keeps its ±20 tolerance: it does
+            # not affect the payout.
+            if _coerce_int(leader.get("seller_bps", 0), -1) != own["seller_bps"]:
+                return False
             return True
 
         result = gl.vm.run_nondet_unsafe(evaluate, validate)

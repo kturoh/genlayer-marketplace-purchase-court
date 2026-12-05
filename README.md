@@ -99,8 +99,10 @@ FUNDED ──► SHIPPED ──► DELIVERED ──► CONFIRMED   (buyer confir
    (prompt-injection guard) and forces `seller_bps` for `release` and
    `refund`, so the verdict and the share cannot contradict each other.
 3. **Validator** (`validate`): independently re-runs `evaluate()` and
-   requires an exact verdict match, confidence within 20 points, and (for
-   splits) `seller_bps` within 500. Otherwise it disagrees and
+   requires an exact verdict match, confidence within 20 points, and an
+   IDENTICAL `seller_bps` (exact match, zero tolerance on the split —
+   consensus binds the exact payout, fixed 5 Dec 2026 after the Dec 4
+   rejection of the old ±500 tolerance). Otherwise it disagrees and
    consensus rotates to a new leader.
 4. **Leader errors** use the canonical taxonomy: `[EXPECTED]` business
    errors and `[EXTERNAL]` 4xx errors must match exactly to agree,
@@ -143,7 +145,7 @@ contracts/marketplace_purchase.py  The contract (GenLayer, Python)
 tests/direct/
   conftest.py                      Compatibility shims for genlayer-test 0.30.1
                                    vs the v0.6 std layout (see below)
-  test_marketplace_purchase.py     46 direct-mode tests (mocked web + LLM)
+  test_marketplace_purchase.py     52 direct-mode tests (mocked web + LLM)
 pyproject.toml                     Pytest config (testpaths = tests/direct)
 requirements.txt                   genlayer-test, genvm-linter, pytest
 gltest.config.yaml                 gltest defaults (localnet, direct mode only)
@@ -173,9 +175,9 @@ Notes:
 .venv/bin/genvm-lint check contracts/marketplace_purchase.py
 ```
 
-### Test results (recorded 2026-11-30)
+### Test results (recorded 2026-12-05, after the exact-consensus fix)
 
-**46 passed, 0 failed** (`pytest tests/direct -v`, full output in
+**52 passed, 0 failed** (`pytest tests/direct -v`, full output in
 `TEST_RESULTS.txt`). Coverage by area:
 
 - Creation & validation (13): fields/deadlines stored correctly, zero
@@ -202,6 +204,11 @@ Notes:
   (`run_validator() is True`); validator disagrees when the mocked LLM
   changes verdict; validator rejects a simulated leader error (canonical
   error handling).
+- Exact consensus (6, NEW 5 Dec 2026 — the Dec 4 fix): split at 2500 bps
+  pays exactly 2.5 GEN to the seller and 7.5 GEN to the buyer on a 10 GEN
+  purchase; validator rejects a split 500 bps away (leader 5000 vs
+  validator 4500 and 5500) and even 1 bps away; release (10000) and
+  refund (0) pay exactly the full amount with validator agreement.
 
 What the direct-mode tests **cannot** verify (see "Known limitations"):
 real value movement — `emit_transfer` is a no-op in the direct-mode mock
@@ -238,7 +245,8 @@ portal, submit with evidence links:
 Notes for the submission text: state the problem (trustless settlement
 of subjective marketplace-purchase disputes), the consensus design
 (leader adjudication under a fixed rubric + independent validator
-re-execution with verdict / confidence / share tolerances), and the
+re-execution with identical verdict, identical seller share (consensus
+binds the exact payout), and confidence ±20), and the
 state machine with deadlines. Do **not** submit a bare contract file
 with no deployed instance if a deployed one is available — the
 guidelines favour verifiable work.
